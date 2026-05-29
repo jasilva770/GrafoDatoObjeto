@@ -1,0 +1,690 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nodo con Atributos - Grafos en Java</title>
+    <link href="https://cdn.jsdelivr.net/gh/fontsource/fontsource@main/css/google-fonts/inter.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/gh/fontsource/fontsource@main/css/google-fonts/jetbrains-mono.css" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--bg:#0f0f1a;--card:#1a1a2e;--code:#0d0d20;--acc:#7c3aed;--accL:#a78bfa;--grn:#10b981;--grnL:#6ee7b7;--org:#f59e0b;--red:#ef4444;--blu:#3b82f6;--pnk:#ec4899;--txt:#e2e8f0;--mut:#94a3b8;--bdr:#2d2d44}
+        body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);line-height:1.7}
+        .hero{position:relative;min-height:80vh;display:flex;align-items:center;justify-content:center;text-align:center}
+        .hero::before{content:'';position:absolute;inset:-50%;background:radial-gradient(ellipse at 30% 50%,rgba(124,58,237,.15),transparent 50%),radial-gradient(ellipse at 70% 50%,rgba(236,72,153,.1),transparent 50%);animation:hp 8s ease-in-out infinite alternate}
+        @keyframes hp{0%{transform:scale(1)}100%{transform:scale(1.1)}}
+        .hero>*{position:relative;z-index:2}
+        .hero h1{font-size:clamp(2rem,5vw,3.5rem);font-weight:800;background:linear-gradient(135deg,var(--accL),var(--pnk),var(--blu));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:.8rem}
+        .hero p{font-size:1.1rem;color:var(--mut);max-width:600px;margin:0 auto}
+        .wrap{max-width:1150px;margin:0 auto;padding:2rem 1.5rem 4rem}
+        .sec{margin-bottom:3rem}
+        .shead{display:flex;align-items:center;gap:.7rem;margin-bottom:1rem}
+        .sico{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+        .shead h2{font-size:clamp(1.3rem,3vw,1.8rem);font-weight:700}
+        .card{background:var(--card);border:1px solid var(--bdr);border-radius:14px;padding:1.4rem;margin-bottom:1.4rem}
+        .cblk{background:var(--code);border:1px solid var(--bdr);border-radius:10px;overflow:hidden;margin:.8rem 0}
+        .chead{display:flex;align-items:center;padding:.5rem .8rem;background:rgba(124,58,237,.08);border-bottom:1px solid var(--bdr)}
+        .cdots{display:flex;gap:5px}
+        .cdot{width:11px;height:11px;border-radius:50%}
+        .cfile{font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--accL);margin-left:.6rem;flex:1}
+        .cbtn{background:rgba(124,58,237,.15);border:1px solid rgba(124,58,237,.3);color:var(--accL);padding:3px 10px;border-radius:5px;cursor:pointer;font-size:.75rem;font-family:'Inter',sans-serif}
+        .cbtn:hover{background:rgba(124,58,237,.3)}
+        pre{padding:.8rem 1rem;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:1.6;white-space:pre}
+        .kw{color:#c084fc;font-weight:600}.tp{color:#67e8f9}.st{color:#86efac}.cm{color:#6b7280;font-style:italic}.nm{color:#fbbf24}.an{color:#f472b6}.mt{color:#93c5fd}.pm{color:#fdba74}
+        .exp{font-size:.95rem;color:var(--mut);margin:.6rem 0}
+        .exp strong{color:var(--txt)}
+        .hbox{background:linear-gradient(135deg,rgba(124,58,237,.1),rgba(236,72,153,.05));border:1px solid rgba(124,58,237,.25);border-radius:10px;padding:1rem;margin:1rem 0}
+        .hbox h4{color:var(--accL);margin-bottom:.3rem;font-size:.95rem}
+        .cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem;margin:1rem 0}
+        .cc{background:var(--card);border:1px solid var(--bdr);border-radius:11px;padding:1rem;position:relative;overflow:hidden}
+        .cc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+        .cc.g::before{background:var(--grn)}.cc.o::before{background:var(--org)}.cc.b::before{background:var(--blu)}.cc.p::before{background:var(--pnk)}.cc.r::before{background:var(--red)}.cc.v::before{background:var(--acc)}
+        .tag{display:inline-block;padding:.12rem .5rem;border-radius:20px;font-size:.7rem;font-weight:600;margin-right:.15rem}
+        .tg{background:rgba(16,185,129,.15);color:var(--grnL)}.to{background:rgba(245,158,11,.15);color:#fbbf24}.tb{background:rgba(59,130,246,.15);color:#93c5fd}.tr{background:rgba(239,68,68,.15);color:#fca5a5}.tv{background:rgba(124,58,237,.15);color:var(--accL)}.tpk{background:rgba(236,72,153,.15);color:#f9a8d4}
+        .out{background:#08081a;border:1px solid var(--bdr);border-radius:8px;padding:.7rem .9rem;margin:.8rem 0;font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--grnL);line-height:1.5}
+        .out .lbl{color:var(--mut);font-size:.7rem;margin-bottom:.3rem;text-transform:uppercase;letter-spacing:1px}
+        .gviz{background:var(--code);border:1px solid var(--bdr);border-radius:10px;padding:1rem;margin:1rem 0;display:flex;justify-content:center}
+        .gviz svg{max-width:100%;height:auto}
+        .glbl{margin-top:.5rem;font-size:.82rem;color:var(--mut);text-align:center}
+        .tabs{display:flex;gap:0;flex-wrap:wrap;margin-bottom:0}
+        .tab{background:var(--code);border:1px solid var(--bdr);border-bottom:none;color:var(--mut);padding:.45rem .7rem;border-radius:7px 7px 0 0;cursor:pointer;font-size:.75rem;font-family:'JetBrains Mono',monospace;transition:all .2s;margin-right:1px}
+        .tab:hover{color:var(--txt);border-color:var(--acc)}
+        .tab.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+        .tcon{display:none}
+        .tcon.on{display:block}
+        .clist{list-style:none;margin:.6rem 0}
+        .clist li{padding:.3rem 0 .3rem 1.3rem;position:relative;color:var(--mut);font-size:.9rem}
+        .clist li::before{content:'▸';position:absolute;left:0;color:var(--accL)}
+        .slist{counter-reset:s;list-style:none;margin:.6rem 0}
+        .slist li{counter-increment:s;padding:.5rem 0 .5rem 2.5rem;position:relative;color:var(--mut);font-size:.88rem}
+        .slist li::before{content:counter(s);position:absolute;left:0;top:.4rem;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700}
+        .tbl{width:100%;border-collapse:collapse;margin:.8rem 0}
+        .tbl th,.tbl td{padding:.5rem .7rem;text-align:left;border-bottom:1px solid var(--bdr);font-size:.82rem}
+        .tbl th{color:var(--accL);font-weight:600;background:rgba(124,58,237,.08)}
+        .tbl td{color:var(--mut)}
+        .ic{background:rgba(124,58,237,.12);color:var(--accL);padding:.08rem .35rem;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.85em}
+        @media(max-width:768px){.card{padding:.9rem}pre{font-size:.7rem}.cgrid{grid-template-columns:1fr}}
+        .nbar{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(15,15,26,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--bdr);padding:.6rem 1.2rem;display:flex;align-items:center;justify-content:space-between;transform:translateY(-100%);transition:transform .3s}
+        .nbar.vis{transform:translateY(0)}
+        .nbar .logo{font-weight:700;font-size:.95rem;background:linear-gradient(135deg,var(--accL),var(--pnk));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .nlnks{display:flex;gap:.7rem;flex-wrap:wrap}
+        .nlnks a{color:var(--mut);text-decoration:none;font-size:.8rem}
+        .nlnks a:hover{color:var(--accL)}
+        .div{height:1px;background:linear-gradient(90deg,transparent,var(--bdr),transparent);margin:2.5rem 0}
+        .diagram{background:var(--code);border:1px solid var(--bdr);border-radius:10px;padding:1.5rem;margin:1rem 0;display:flex;flex-direction:column;align-items:center}
+    </style>
+</head>
+<body>
+
+<nav class="nbar" id="nb">
+    <div class="logo">📊 Nodo con Atributos</div>
+    <div class="nlnks">
+        <a href="#idea">Idea</a>
+        <a href="#persona">Clase Persona</a>
+        <a href="#codigo">Código Completo</a>
+        <a href="#opciones">Opciones</a>
+    </div>
+</nav>
+
+<header class="hero">
+    <div>
+        <h1>¿Cómo agregar atributos al Nodo?</h1>
+        <p>La clase <strong>Nodo&lt;V&gt;</strong> ya es genérica. Solo creas tu clase (Persona, Ciudad, etc.) y la usas como tipo.</p>
+        <div style="display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-top:1rem">
+            <span class="tag tpk">Persona</span>
+            <span class="tag tb">Ciudad</span>
+            <span class="tag tg">Producto</span>
+            <span class="tag to">Cualquier clase</span>
+        </div>
+    </div>
+</header>
+
+<main class="wrap">
+
+<!-- ====== IDEA ====== -->
+<section class="sec" id="idea">
+    <div class="shead"><div class="sico" style="background:rgba(124,58,237,.15);color:var(--accL)">💡</div><h2>La Idea Fundamental</h2></div>
+    <div class="card">
+        <p class="exp">
+            Nuestra clase <span class="ic">Nodo&lt;V&gt;</span> es <strong>genérica</strong>. El tipo <span class="ic">V</span> puede ser <strong>cualquier cosa</strong>: un String, un Integer, o una clase que tú crees con todos los atributos que quieras (nombre, edad, email, etc.).
+        </p>
+
+        <div class="diagram">
+            <svg width="580" height="200" viewBox="0 0 580 200">
+                <!-- Caja Nodo<V> -->
+                <rect x="10" y="20" width="180" height="160" rx="12" fill="rgba(124,58,237,.1)" stroke="#7c3aed" stroke-width="2"/>
+                <text x="100" y="45" text-anchor="middle" fill="#a78bfa" font-size="14" font-weight="700">Nodo&lt;V&gt;</text>
+                <text x="100" y="70" text-anchor="middle" fill="#94a3b8" font-size="11">V dato</text>
+                <text x="100" y="90" text-anchor="middle" fill="#94a3b8" font-size="11">List&lt;Arista&lt;V&gt;&gt; aristas</text>
+                <line x1="30" y1="100" x2="170" y2="100" stroke="#2d2d44" stroke-width="1"/>
+                <text x="100" y="125" text-anchor="middle" fill="#94a3b8" font-size="10">getDato() : V</text>
+                <text x="100" y="142" text-anchor="middle" fill="#94a3b8" font-size="10">getAristas() : List</text>
+                <text x="100" y="159" text-anchor="middle" fill="#94a3b8" font-size="10">equals(), hashCode()</text>
+
+                <!-- Flecha -->
+                <defs><marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#10b981"/></marker></defs>
+                <line x1="190" y1="100" x2="260" y2="100" stroke="#10b981" stroke-width="2" marker-end="url(#arr)"/>
+                <text x="225" y="92" text-anchor="middle" fill="#6ee7b7" font-size="10">V =</text>
+
+                <!-- Caja Persona -->
+                <rect x="260" y="20" width="310" height="160" rx="12" fill="rgba(16,185,129,.1)" stroke="#10b981" stroke-width="2"/>
+                <text x="415" y="45" text-anchor="middle" fill="#6ee7b7" font-size="14" font-weight="700">Persona</text>
+                <text x="415" y="70" text-anchor="middle" fill="#94a3b8" font-size="11">String nombre</text>
+                <text x="415" y="90" text-anchor="middle" fill="#94a3b8" font-size="11">int edad</text>
+                <text x="415" y="110" text-anchor="middle" fill="#94a3b8" font-size="11">String email</text>
+                <line x1="280" y1="120" x2="550" y2="120" stroke="#2d2d44" stroke-width="1"/>
+                <text x="415" y="145" text-anchor="middle" fill="#94a3b8" font-size="10">equals() = comparar por nombre</text>
+                <text x="415" y="162" text-anchor="middle" fill="#94a3b8" font-size="10">hashCode() = basado en nombre</text>
+            </svg>
+            <p class="glbl">Cuando dices <span class="ic">Nodo&lt;Persona&gt;</span>, el campo <span class="ic">dato</span> almacena un objeto Persona completo</p>
+        </div>
+
+        <div class="hbox">
+            <h4>🔑 La clave: equals() y hashCode()</h4>
+            <p style="color:var(--mut);font-size:.9rem">Tu clase personalizada DEBE implementar correctamente <span class="ic">equals()</span> y <span class="ic">hashCode()</span>. El grafo los usa para saber si un nodo ya existe en el mapa. <strong>Tú decides qué hace "iguales" a dos personas</strong>: ¿mismo nombre? ¿mismo ID? ¿mismo email?</p>
+        </div>
+    </div>
+</section>
+
+<div class="div"></div>
+
+<!-- ====== CLASE PERSONA ====== -->
+<section class="sec" id="persona">
+    <div class="shead"><div class="sico" style="background:rgba(236,72,153,.15);color:var(--pnk)">👤</div><h2>Paso 1: Crear tu Clase con Atributos</h2></div>
+    <div class="card">
+        <p class="exp">Creamos la clase <strong>Persona</strong> con nombre, edad y email. Lo más importante es <span class="ic">equals()</span> y <span class="ic">hashCode()</span>.</p>
+
+        <div class="cblk">
+            <div class="chead"><div class="cdots"><span class="cdot" style="background:#ef4444"></span><span class="cdot" style="background:#f59e0b"></span><span class="cdot" style="background:#10b981"></span></div><span class="cfile">👤 Persona.java</span><button class="cbtn" onclick="cc(this)">📋 Copiar</button></div>
+            <pre><code><span class="kw">import</span> java.util.Objects;
+
+<span class="cm">/**
+ * Clase personalizada con atributos.
+ * Esta es la clase que usaremos como tipo V en Nodo&lt;V&gt; y Grafo&lt;V&gt;
+ */</span>
+<span class="kw">public class</span> <span class="tp">Persona</span> {
+
+    <span class="cm">// ── ATRIBUTOS ──</span>
+    <span class="kw">private</span> <span class="tp">String</span> <span class="pm">nombre</span>;
+    <span class="kw">private int</span> <span class="pm">edad</span>;
+    <span class="kw">private</span> <span class="tp">String</span> <span class="pm">email</span>;
+
+    <span class="cm">// ── CONSTRUCTOR ──</span>
+    <span class="kw">public</span> <span class="mt">Persona</span>(<span class="tp">String</span> <span class="pm">nombre</span>, <span class="tp">int</span> <span class="pm">edad</span>, <span class="tp">String</span> <span class="pm">email</span>) {
+        <span class="kw">this</span>.<span class="pm">nombre</span> = <span class="pm">nombre</span>;
+        <span class="kw">this</span>.<span class="pm">edad</span> = <span class="pm">edad</span>;
+        <span class="kw">this</span>.<span class="pm">email</span> = <span class="pm">email</span>;
+    }
+
+    <span class="cm">// ── GETTERS ──</span>
+    <span class="kw">public</span> <span class="tp">String</span> <span class="mt">getNombre</span>() { <span class="kw">return</span> <span class="kw">this</span>.<span class="pm">nombre</span>; }
+    <span class="kw">public int</span> <span class="mt">getEdad</span>()     { <span class="kw">return</span> <span class="kw">this</span>.<span class="pm">edad</span>; }
+    <span class="kw">public</span> <span class="tp">String</span> <span class="mt">getEmail</span>()  { <span class="kw">return</span> <span class="kw">this</span>.<span class="pm">email</span>; }
+
+    <span class="cm">// ── SETTERS (opcionales) ──</span>
+    <span class="kw">public void</span> <span class="mt">setEdad</span>(<span class="tp">int</span> <span class="pm">edad</span>) { <span class="kw">this</span>.<span class="pm">edad</span> = <span class="pm">edad</span>; }
+    <span class="kw">public void</span> <span class="mt">setEmail</span>(<span class="tp">String</span> <span class="pm">email</span>) { <span class="kw">this</span>.<span class="pm">email</span> = <span class="pm">email</span>; }
+
+    <span class="cm">// ═══════════════════════════════════════════</span>
+    <span class="cm">// ESTO ES LO MÁS IMPORTANTE:</span>
+    <span class="cm">// equals() y hashCode() determinan cuándo dos</span>
+    <span class="cm">// personas son la "misma" para el grafo.</span>
+    <span class="cm">// ═══════════════════════════════════════════</span>
+
+    <span class="cm">// Opción A: Igualdad por NOMBRE (el nombre identifica)</span>
+    <span class="an">@Override</span>
+    <span class="kw">public boolean</span> <span class="mt">equals</span>(<span class="tp">Object</span> <span class="pm">obj</span>) {
+        <span class="kw">if</span> (<span class="kw">this</span> == <span class="pm">obj</span>) <span class="kw">return true</span>;
+        <span class="kw">if</span> (<span class="pm">obj</span> == <span class="kw">null</span> || <span class="mt">getClass</span>() != <span class="pm">obj</span>.<span class="mt">getClass</span>()) <span class="kw">return false</span>;
+        <span class="tp">Persona</span> <span class="pm">otra</span> = (<span class="tp">Persona</span>) <span class="pm">obj</span>;
+        <span class="cm">// Dos personas son iguales si tienen el mismo nombre</span>
+        <span class="kw">return</span> Objects.<span class="mt">equals</span>(<span class="kw">this</span>.<span class="pm">nombre</span>, <span class="pm">otra</span>.<span class="pm">nombre</span>);
+    }
+
+    <span class="an">@Override</span>
+    <span class="kw">public int</span> <span class="mt">hashCode</span>() {
+        <span class="cm">// El hash se basa solo en el nombre</span>
+        <span class="kw">return</span> Objects.<span class="mt">hashCode</span>(<span class="kw">this</span>.<span class="pm">nombre</span>);
+    }
+
+    <span class="cm">// ── TOSTRING (para imprimir bonito) ──</span>
+    <span class="an">@Override</span>
+    <span class="kw">public</span> <span class="tp">String</span> <span class="mt">toString</span>() {
+        <span class="kw">return</span> <span class="kw">this</span>.<span class="pm">nombre</span> + <span class="st">"(edad: "</span> + <span class="kw">this</span>.<span class="pm">edad</span>
+            + <span class="st">", "</span> + <span class="kw">this</span>.<span class="pm">email</span> + <span class="st">")"</span>;
+    }
+}</code></pre>
+        </div>
+
+        <div class="hbox">
+            <h4>⚠️ ¿Qué pasa si no implemento equals/hashCode?</h4>
+            <p style="color:var(--mut);font-size:.88rem">Java usa la versión heredada de Object: compara <strong>referencias de memoria</strong>. Dos objetos Persona con mismos atributos serían "distintos" para el grafo. El HashMap del grafo no funcionaría correctamente. <strong>Siempre implementa ambos métodos.</strong></p>
+        </div>
+
+        <div class="cgrid">
+            <div class="cc p">
+                <h4 style="color:var(--pnk);margin-bottom:.3rem">Opción A: Por nombre</h4>
+                <p style="color:var(--mut);font-size:.85rem"><span class="ic">equals</span> = mismo nombre. Si hay dos "Ana", son la misma persona.</p>
+            </div>
+            <div class="cc b">
+                <h4 style="color:#93c5fd;margin-bottom:.3rem">Opción B: Por ID único</h4>
+                <p style="color:var(--mut);font-size:.85rem">Agregar campo <span class="ic">int id</span>. Comparar por id. Más seguro si hay nombres repetidos.</p>
+            </div>
+            <div class="cc g">
+                <h4 style="color:var(--grn);margin-bottom:.3rem">Opción C: Por email</h4>
+                <p style="color:var(--mut);font-size:.85rem"><span class="ic">equals</span> = mismo email. Los emails son únicos naturalmente.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="div"></div>
+
+<!-- ====== CODIGO COMPLETO ====== -->
+<section class="sec" id="codigo">
+    <div class="shead"><div class="sico" style="background:rgba(16,185,129,.15);color:var(--grn)">💻</div><h2>Paso 2: Código Completo Funcional</h2></div>
+    <div class="card">
+        <p class="exp">Los archivos <strong>Nodo.java</strong>, <strong>Arista.java</strong> y <strong>Grafo.java</strong> <strong>NO cambian</strong>. Solo agregas Persona.java y cambias el Main.</p>
+
+        <div class="tabs" id="t1">
+            <button class="tab on" data-g="t1" data-t="c1">👤 Persona.java</button>
+            <button class="tab" data-g="t1" data-t="c2">📌 Nodo.java</button>
+            <button class="tab" data-g="t1" data-t="c3">🔗 Arista.java</button>
+            <button class="tab" data-g="t1" data-t="c4">🗂️ Grafo.java</button>
+            <button class="tab" data-g="t1" data-t="c5">▶️ Main.java</button>
+        </div>
+
+        <!-- PERSONA -->
+        <div class="tcon on" id="c1">
+            <div class="cblk" style="margin-top:0;border-radius:0 10px 10px 10px">
+                <div class="chead"><div class="cdots"><span class="cdot" style="background:#ef4444"></span><span class="cdot" style="background:#f59e0b"></span><span class="cdot" style="background:#10b981"></span></div><span class="cfile">👤 Persona.java</span><button class="cbtn" onclick="cc(this)">📋 Copiar</button></div>
+                <pre><code><span class="kw">import</span> java.util.Objects;
+
+<span class="kw">public class</span> <span class="tp">Persona</span> {
+
+    <span class="kw">private</span> <span class="tp">String</span> <span class="pm">nombre</span>;
+    <span class="kw">private int</span> <span class="pm">edad</span>;
+    <span class="kw">private</span> <span class="tp">String</span> <span class="pm">email</span>;
+
+    <span class="kw">public</span> <span class="mt">Persona</span>(<span class="tp">String</span> <span class="pm">nombre</span>, <span class="tp">int</span> <span class="pm">edad</span>, <span class="tp">String</span> <span class="pm">email</span>) {
+        <span class="kw">this</span>.<span class="pm">nombre</span> = <span class="pm">nombre</span>;
+        <span class="kw">this</span>.<span class="pm">edad</span> = <span class="pm">edad</span>;
+        <span class="kw">this</span>.<span class="pm">email</span> = <span class="pm">email</span>;
+    }
+
+    <span class="kw">public</span> <span class="tp">String</span> <span class="mt">getNombre</span>() { <span class="kw">return</span> <span class="kw">this</span>.<span class="pm">nombre</span>; }
+    <span class="kw">public int</span> <span class="mt">getEdad</span>()     { <span class="kw">return</span> <span class="kw">this</span>.<span class="pm">edad</span>; }
+    <span class="kw">public</span> <span class="tp">String</span> <span class="mt">getEmail</span>()  { <span class="kw">return</span> <span class="kw">this</span>.<span class="pm">email</span>; }
+    <span class="kw">public void</span> <span class="mt">setEdad</span>(<span class="tp">int</span> <span class="pm">edad</span>) { <span class="kw">this</span>.<span class="pm">edad</span> = <span class="pm">edad</span>; }
+
+    <span class="an">@Override</span>
+    <span class="kw">public boolean</span> <span class="mt">equals</span>(<span class="tp">Object</span> <span class="pm">obj</span>) {
+        <span class="kw">if</span> (<span class="kw">this</span> == <span class="pm">obj</span>) <span class="kw">return true</span>;
+        <span class="kw">if</span> (<span class="pm">obj</span> == <span class="kw">null</span> || <span class="mt">getClass</span>() != <span class="pm">obj</span>.<span class="mt">getClass</span>()) <span class="kw">return false</span>;
+        <span class="tp">Persona</span> <span class="pm">otra</span> = (<span class="tp">Persona</span>) <span class="pm">obj</span>;
+        <span class="kw">return</span> Objects.<span class="mt">equals</span>(<span class="kw">this</span>.<span class="pm">nombre</span>, <span class="pm">otra</span>.<span class="pm">nombre</span>);
+    }
+
+    <span class="an">@Override</span>
+    <span class="kw">public int</span> <span class="mt">hashCode</span>() {
+        <span class="kw">return</span> Objects.<span class="mt">hashCode</span>(<span class="kw">this</span>.<span class="pm">nombre</span>);
+    }
+
+    <span class="an">@Override</span>
+    <span class="kw">public</span> <span class="tp">String</span> <span class="mt">toString</span>() {
+        <span class="kw">return</span> <span class="kw">this</span>.<span class="pm">nombre</span> + <span class="st">"("</span> + <span class="kw">this</span>.<span class="pm">edad</span> + <span class="st">", "</span> + <span class="kw">this</span>.<span class="pm">email</span> + <span class="st">")"</span>;
+    }
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- NODO (sin cambios) -->
+        <div class="tcon" id="c2">
+            <div class="cblk" style="margin-top:0;border-radius:0 10px 10px 10px">
+                <div class="chead"><div class="cdots"><span class="cdot" style="background:#ef4444"></span><span class="cdot" style="background:#f59e0b"></span><span class="cdot" style="background:#10b981"></span></div><span class="cfile">📌 Nodo.java (sin cambios)</span><button class="cbtn" onclick="cc(this)">📋 Copiar</button></div>
+                <pre><code><span class="kw">import</span> java.util.*;
+<span class="kw">import</span> java.util.Objects;
+
+<span class="kw">public class</span> <span class="tp">Nodo</span>&lt;<span class="tp">V</span>&gt; {
+
+    <span class="kw">private</span> <span class="tp">V</span> <span class="pm">dato</span>;
+    <span class="kw">private</span> <span class="tp">List</span>&lt;<span class="tp">Arista</span>&lt;<span class="tp">V</span>&gt;&gt; <span class="pm">aristas</span>;
+
+    <span class="kw">public</span> <span class="mt">Nodo</span>(<span class="tp">V</span> <span class="pm">dato</span>) {
+        <span class="kw">this</span>.<span class="pm">dato</span> = <span class="pm">dato</span>;
+        <span class="kw">this</span>.<span class="pm">aristas</span> = <span class="kw">new</span> <span class="tp">ArrayList</span>&lt;&gt;();
+    }
+
+    <span class="kw">public</span> <span class="tp">V</span> <span class="mt">getDato</span>() { <span class="kw">return</span> <span class="kw">this</span>.<span class="pm">dato</span>; }
+    <span class="kw">public</span> <span class="tp">List</span>&lt;<span class="tp">Arista</span>&lt;<span class="tp">V</span>&gt;&gt; <span class="mt">getAristas</span>() { <span class="kw">return</span> <span class="kw">this</span>.<span class="pm">aristas</span>; }
+
+    <span class="kw">public void</span> <span class="mt">agregarArista</span>(<span class="tp">Nodo</span>&lt;<span class="tp">V</span>&gt; <span class="pm">destino</span>, <span class="tp">double</span> <span class="pm">peso</span>) {
+        <span class="kw">this</span>.<span class="pm">aristas</span>.<span class="mt">add</span>(<span class="kw">new</span> <span class="tp">Arista</span>&lt;&gt;(<span class="kw">this</span>.<span class="pm">dato</span>, <span class="pm">destino</span>.<span class="mt">getDato</span>(), <span class="pm">peso</span>));
+    }
+
+    <span class="an">@Override</span>
+    <span class="kw">public boolean</span> <span class="mt">equals</span>(<span class="tp">Object</span> <span class="pm">obj</span>) {
+        <span class="kw">if</span> (<span class="kw">this</span>.<span class="pm">dato</span> == <span class="pm">obj</span>) <span class="kw">return true</span>;
+        <span class="kw">if</span> (<span class="pm">obj</span> == <span class="kw">null</span> || <span class="mt">getClass</span>() != <span class="pm">obj</span>.<span class="mt">getClass</span>()) <span class="kw">return false</span>;
+        <span class="kw">return</span> Objects.<span class="mt">equals</span>(<span class="kw">this</span>.<span class="pm">dato</span>, ((<span class="tp">Nodo</span>&lt;?&gt;) <span class="pm">obj</span>).<span class="pm">dato</span>);
+    }
+
+    <span class="an">@Override</span>
+    <span class="kw">public int</span> <span class="mt">hashCode</span>() { <span class="kw">return</span> Objects.<span class="mt">hashCode</span>(<span class="kw">this</span>.<span class="pm">dato</span>); }
+
+    <span class="an">@Override</span>
+    <span class="kw">public</span> <span class="tp">String</span> <span class="mt">toString</span>() { <span class="kw">return</span> <span class="kw">this</span>.<span class="pm">dato</span>.<span class="mt">toString</span>(); }
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- ARISTA (sin cambios) -->
+        <div class="tcon" id="c3">
+            <div class="cblk" style="margin-top:0;border-radius:0 10px 10px 10px">
+                <div class="chead"><div class="cdots"><span class="cdot" style="background:#ef4444"></span><span class="cdot" style="background:#f59e0b"></span><span class="cdot" style="background:#10b981"></span></div><span class="cfile">🔗 Arista.java (sin cambios)</span><button class="cbtn" onclick="cc(this)">📋 Copiar</button></div>
+                <pre><code><span class="kw">import</span> java.util.Objects;
+
+<span class="kw">public class</span> <span class="tp">Arista</span>&lt;<span class="tp">V</span>&gt; {
+
+    <span class="kw">private</span> <span class="tp">V</span> <span class="pm">origen</span>;
+    <span class="kw">private</span> <span class="tp">V</span> <span class="pm">destino</span>;
+    <span class="kw">private</span> <span class="tp">double</span> <span class="pm">peso</span>;
+
+    <span class="kw">public</span> <span class="mt">Arista</span>(<span class="tp">V</span> <span class="pm">origen</span>, <span class="tp">V</span> <span class="pm">destino</span>, <span class="tp">double</span> <span class="pm">peso</span>) {
+        <span class="kw">this</span>.<span class="pm">origen</span> = <span class="pm">origen</span>;
+        <span class="kw">this</span>.<span class="pm">destino</span> = <span class="pm">destino</span>;
+        <span class="kw">this</span>.<span class="pm">peso</span> = <span class="pm">peso</span>;
+    }
+
+    <span class="kw">public</span> <span class="mt">Arista</span>(<span class="tp">V</span> <span class="pm">origen</span>, <span class="tp">V</span> <span class="pm">destino</span>) {
+        <span class="kw">this</span>(<span class="pm">origen</span>, <span class="pm">destino</span>, <span class="nm">1.0</span>);
+    }
+
+    <span class="kw">public</span> <span class="tp">V</span> <span class="mt">getOrigen</span>()  { <span class="kw">return</span> <span class="kw">this</span>.<span class="pm">origen</span>; }
+    <span class="kw">public</span> <span class="tp">V</span> <span class="mt">getDestino</span>() { <span class="kw">return</span> <span class="kw">this</span>.<span class="pm">destino</span>; }
+    <span class="kw">public double</span> <span class="mt">getPeso</span>() { <span class="kw">return</span> <span class="kw">this</span>.<span class="pm">peso</span>; }
+    <span class="kw">public void</span> <span class="mt">setPeso</span>(<span class="tp">double</span> <span class="pm">peso</span>) { <span class="kw">this</span>.<span class="pm">peso</span> = <span class="pm">peso</span>; }
+
+    <span class="an">@Override</span>
+    <span class="kw">public boolean</span> <span class="mt">equals</span>(<span class="tp">Object</span> <span class="pm">obj</span>) {
+        <span class="kw">if</span> (<span class="pm">obj</span> == <span class="kw">null</span> || <span class="mt">getClass</span>() != <span class="pm">obj</span>.<span class="mt">getClass</span>()) <span class="kw">return false</span>;
+        <span class="tp">Arista</span>&lt;?&gt; <span class="pm">otro</span> = (<span class="tp">Arista</span>&lt;?&gt;) <span class="pm">obj</span>;
+        <span class="kw">return</span> Objects.<span class="mt">equals</span>(<span class="kw">this</span>.<span class="pm">origen</span>, <span class="pm">otro</span>.<span class="pm">origen</span>)
+            && Objects.<span class="mt">equals</span>(<span class="kw">this</span>.<span class="pm">destino</span>, <span class="pm">otro</span>.<span class="pm">destino</span>);
+    }
+
+    <span class="an">@Override</span>
+    <span class="kw">public</span> <span class="tp">String</span> <span class="mt">toString</span>() {
+        <span class="kw">return</span> <span class="kw">this</span>.<span class="pm">origen</span> + <span class="st">" -> "</span> + <span class="kw">this</span>.<span class="pm">destino</span>
+            + <span class="st">" (peso: "</span> + <span class="kw">this</span>.<span class="pm">peso</span> + <span class="st">")"</span>;
+    }
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- GRAFO (sin cambios) -->
+        <div class="tcon" id="c4">
+            <div class="cblk" style="margin-top:0;border-radius:0 10px 10px 10px">
+                <div class="chead"><div class="cdots"><span class="cdot" style="background:#ef4444"></span><span class="cdot" style="background:#f59e0b"></span><span class="cdot" style="background:#10b981"></span></div><span class="cfile">🗂️ Grafo.java (sin cambios)</span><button class="cbtn" onclick="cc(this)">📋 Copiar</button></div>
+                <pre><code><span class="kw">import</span> java.util.*;
+
+<span class="kw">public class</span> <span class="tp">Grafo</span>&lt;<span class="tp">V</span>&gt; {
+
+    <span class="kw">private</span> <span class="tp">Map</span>&lt;<span class="tp">V</span>, <span class="tp">Nodo</span>&lt;<span class="tp">V</span>&gt;&gt; <span class="pm">nodos</span>;
+    <span class="kw">private boolean</span> <span class="pm">dirigido</span>;
+
+    <span class="kw">public</span> <span class="mt">Grafo</span>(<span class="tp">boolean</span> <span class="pm">dirigido</span>) {
+        <span class="kw">this</span>.<span class="pm">dirigido</span> = <span class="pm">dirigido</span>;
+        <span class="kw">this</span>.<span class="pm">nodos</span> = <span class="kw">new</span> <span class="tp">HashMap</span>&lt;&gt;();
+    }
+
+    <span class="kw">public void</span> <span class="mt">agregarNodo</span>(<span class="tp">V</span> <span class="pm">dato</span>) {
+        <span class="kw">this</span>.<span class="pm">nodos</span>.<span class="mt">putIfAbsent</span>(<span class="pm">dato</span>, <span class="kw">new</span> <span class="tp">Nodo</span>&lt;&gt;(<span class="pm">dato</span>));
+    }
+
+    <span class="kw">public void</span> <span class="mt">agregarArista</span>(<span class="tp">V</span> <span class="pm">origen</span>, <span class="tp">V</span> <span class="pm">destino</span>, <span class="tp">double</span> <span class="pm">peso</span>) {
+        <span class="kw">this</span>.<span class="mt">agregarNodo</span>(<span class="pm">origen</span>);
+        <span class="kw">this</span>.<span class="mt">agregarNodo</span>(<span class="pm">destino</span>);
+        <span class="kw">this</span>.<span class="pm">nodos</span>.<span class="mt">get</span>(<span class="pm">origen</span>).<span class="mt">agregarArista</span>(<span class="kw">this</span>.<span class="pm">nodos</span>.<span class="mt">get</span>(<span class="pm">destino</span>), <span class="pm">peso</span>);
+        <span class="kw">if</span> (!<span class="kw">this</span>.<span class="pm">dirigido</span>) {
+            <span class="kw">this</span>.<span class="pm">nodos</span>.<span class="mt">get</span>(<span class="pm">destino</span>).<span class="mt">agregarArista</span>(<span class="kw">this</span>.<span class="pm">nodos</span>.<span class="mt">get</span>(<span class="pm">origen</span>), <span class="pm">peso</span>);
+        }
+    }
+
+    <span class="kw">public void</span> <span class="mt">agregarArista</span>(<span class="tp">V</span> <span class="pm">origen</span>, <span class="tp">V</span> <span class="pm">destino</span>) {
+        <span class="kw">this</span>.<span class="mt">agregarArista</span>(<span class="pm">origen</span>, <span class="pm">destino</span>, <span class="nm">1.0</span>);
+    }
+
+    <span class="kw">public boolean</span> <span class="mt">existeNodo</span>(<span class="tp">V</span> <span class="pm">dato</span>) {
+        <span class="kw">return</span> <span class="kw">this</span>.<span class="pm">nodos</span>.<span class="mt">containsKey</span>(<span class="pm">dato</span>);
+    }
+
+    <span class="kw">public boolean</span> <span class="mt">existeArista</span>(<span class="tp">V</span> <span class="pm">origen</span>, <span class="tp">V</span> <span class="pm">destino</span>) {
+        <span class="tp">Nodo</span>&lt;<span class="tp">V</span>&gt; <span class="pm">n</span> = <span class="kw">this</span>.<span class="pm">nodos</span>.<span class="mt">get</span>(<span class="pm">origen</span>);
+        <span class="kw">if</span> (<span class="pm">n</span> == <span class="kw">null</span>) <span class="kw">return false</span>;
+        <span class="kw">return</span> <span class="pm">n</span>.<span class="mt">getAristas</span>().<span class="mt">stream</span>()
+            .<span class="mt">anyMatch</span>(<span class="pm">a</span> -> <span class="pm">a</span>.<span class="mt">getDestino</span>().<span class="mt">equals</span>(<span class="pm">destino</span>));
+    }
+
+    <span class="kw">public int</span> <span class="mt">grado</span>(<span class="tp">V</span> <span class="pm">dato</span>) {
+        <span class="tp">Nodo</span>&lt;<span class="tp">V</span>&gt; <span class="pm">n</span> = <span class="kw">this</span>.<span class="pm">nodos</span>.<span class="mt">get</span>(<span class="pm">dato</span>);
+        <span class="kw">return</span> <span class="pm">n</span> != <span class="kw">null</span> ? <span class="pm">n</span>.<span class="mt">getAristas</span>().<span class="mt">size</span>() : <span class="nm">0</span>;
+    }
+
+    <span class="kw">public</span> <span class="tp">List</span>&lt;<span class="tp">V</span>&gt; <span class="mt">obtenerVecinos</span>(<span class="tp">V</span> <span class="pm">dato</span>) {
+        <span class="tp">Nodo</span>&lt;<span class="tp">V</span>&gt; <span class="pm">n</span> = <span class="kw">this</span>.<span class="pm">nodos</span>.<span class="mt">get</span>(<span class="pm">dato</span>);
+        <span class="kw">if</span> (<span class="pm">n</span> == <span class="kw">null</span>) <span class="kw">return</span> <span class="tp">Collections</span>.<span class="mt">emptyList</span>();
+        <span class="kw">return</span> <span class="pm">n</span>.<span class="mt">getAristas</span>().<span class="mt">stream</span>()
+            .<span class="mt">map</span>(<span class="tp">Arista</span>::<span class="mt">getDestino</span>).<span class="mt">toList</span>();
+    }
+
+    <span class="kw">public int</span> <span class="mt">getNumNodos</span>() { <span class="kw">return</span> <span class="kw">this</span>.<span class="pm">nodos</span>.<span class="mt">size</span>(); }
+
+    <span class="kw">public</span> <span class="tp">List</span>&lt;<span class="tp">V</span>&gt; <span class="mt">bfs</span>(<span class="tp">V</span> <span class="pm">inicio</span>) {
+        <span class="tp">List</span>&lt;<span class="tp">V</span>&gt; <span class="pm">res</span> = <span class="kw">new</span> <span class="tp">ArrayList</span>&lt;&gt;();
+        <span class="tp">Set</span>&lt;<span class="tp">V</span>&gt; <span class="pm">vis</span> = <span class="kw">new</span> <span class="tp">HashSet</span>&lt;&gt;();
+        <span class="tp">Queue</span>&lt;<span class="tp">V</span>&gt; <span class="pm">q</span> = <span class="kw">new</span> <span class="tp">LinkedList</span>&lt;&gt;();
+        <span class="pm">q</span>.<span class="mt">offer</span>(<span class="pm">inicio</span>); <span class="pm">vis</span>.<span class="mt">add</span>(<span class="pm">inicio</span>);
+        <span class="kw">while</span> (!<span class="pm">q</span>.<span class="mt">isEmpty</span>()) {
+            <span class="tp">V</span> <span class="pm">act</span> = <span class="pm">q</span>.<span class="mt">poll</span>();
+            <span class="pm">res</span>.<span class="mt">add</span>(<span class="pm">act</span>);
+            <span class="kw">for</span> (<span class="tp">V</span> <span class="pm">vec</span> : <span class="kw">this</span>.<span class="mt">obtenerVecinos</span>(<span class="pm">act</span>)) {
+                <span class="kw">if</span> (!<span class="pm">vis</span>.<span class="mt">contains</span>(<span class="pm">vec</span>)) {
+                    <span class="pm">vis</span>.<span class="mt">add</span>(<span class="pm">vec</span>); <span class="pm">q</span>.<span class="mt">offer</span>(<span class="pm">vec</span>);
+                }
+            }
+        }
+        <span class="kw">return</span> <span class="pm">res</span>;
+    }
+
+    <span class="kw">public void</span> <span class="mt">imprimir</span>() {
+        <span class="tp">System</span>.out.<span class="mt">println</span>(<span class="st">"=== "</span>
+            + (<span class="kw">this</span>.<span class="pm">dirigido</span> ? <span class="st">"Dirigido"</span> : <span class="st">"No Dirigido"</span>)
+            + <span class="st">" | "</span> + <span class="kw">this</span>.<span class="pm">nodos</span>.<span class="mt">size</span>() + <span class="st">" nodos ==="</span>);
+        <span class="kw">for</span> (<span class="tp">Nodo</span>&lt;<span class="tp">V</span>&gt; <span class="pm">n</span> : <span class="kw">this</span>.<span class="pm">nodos</span>.<span class="mt">values</span>()) {
+            <span class="tp">System</span>.out.<span class="mt">println</span>(<span class="st">"  "</span> + <span class="pm">n</span>.<span class="mt">getDato</span>() + <span class="st">" -> "</span> + <span class="pm">n</span>.<span class="mt">getAristas</span>());
+        }
+    }
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- MAIN CON PERSONA -->
+        <div class="tcon" id="c5">
+            <div class="cblk" style="margin-top:0;border-radius:0 10px 10px 10px">
+                <div class="chead"><div class="cdots"><span class="cdot" style="background:#ef4444"></span><span class="cdot" style="background:#f59e0b"></span><span class="cdot" style="background:#10b981"></span></div><span class="cfile">▶️ MainPersona.java (nuevo)</span><button class="cbtn" onclick="cc(this)">📋 Copiar</button></div>
+                <pre><code><span class="cm">/**
+ * Main usando PERSONA como tipo del grafo.
+ * Cada nodo del grafo guarda un objeto Persona
+ * con nombre, edad y email.
+ */</span>
+<span class="kw">public class</span> <span class="tp">MainPersona</span> {
+
+    <span class="kw">public static void</span> <span class="mt">main</span>(<span class="tp">String</span>[] <span class="pm">args</span>) {
+
+        <span class="cm">// ══ 1. Crear objetos PERSONA ══</span>
+        <span class="tp">Persona</span> <span class="pm">ana</span>     = <span class="kw">new</span> <span class="tp">Persona</span>(<span class="st">"Ana"</span>, <span class="nm">28</span>, <span class="st">"ana@mail.com"</span>);
+        <span class="tp">Persona</span> <span class="pm">carlos</span>  = <span class="kw">new</span> <span class="tp">Persona</span>(<span class="st">"Carlos"</span>, <span class="nm">35</span>, <span class="st">"carlos@mail.com"</span>);
+        <span class="tp">Persona</span> <span class="pm">luis</span>    = <span class="kw">new</span> <span class="tp">Persona</span>(<span class="st">"Luis"</span>, <span class="nm">22</span>, <span class="st">"luis@mail.com"</span>);
+        <span class="tp">Persona</span> <span class="pm">maria</span>   = <span class="kw">new</span> <span class="tp">Persona</span>(<span class="st">"Maria"</span>, <span class="nm">30</span>, <span class="st">"maria@mail.com"</span>);
+        <span class="tp">Persona</span> <span class="pm">pedro</span>   = <span class="kw">new</span> <span class="tp">Persona</span>(<span class="st">"Pedro"</span>, <span class="nm">45</span>, <span class="st">"pedro@mail.com"</span>);
+
+        <span class="cm">// ══ 2. Crear el grafo de PERSONAS ══</span>
+        <span class="cm">// Fijate: Grafo&lt;Persona&gt; en vez de Grafo&lt;String&gt;</span>
+        <span class="tp">Grafo</span>&lt;<span class="tp">Persona</span>&gt; <span class="pm">redSocial</span> = <span class="kw">new</span> <span class="tp">Grafo</span>&lt;&gt;(<span class="kw">false</span>);
+
+        <span class="cm">// ══ 3. Conectar personas (amistades) ══</span>
+        <span class="pm">redSocial</span>.<span class="mt">agregarArista</span>(<span class="pm">ana</span>, <span class="pm">carlos</span>);
+        <span class="pm">redSocial</span>.<span class="mt">agregarArista</span>(<span class="pm">ana</span>, <span class="pm">luis</span>);
+        <span class="pm">redSocial</span>.<span class="mt">agregarArista</span>(<span class="pm">carlos</span>, <span class="pm">maria</span>);
+        <span class="pm">redSocial</span>.<span class="mt">agregarArista</span>(<span class="pm">luis</span>, <span class="pm">maria</span>);
+        <span class="pm">redSocial</span>.<span class="mt">agregarArista</span>(<span class="pm">maria</span>, <span class="pm">pedro</span>);
+
+        <span class="cm">// ══ 4. Imprimir ══</span>
+        <span class="pm">redSocial</span>.<span class="mt">imprimir</span>();
+
+        <span class="cm">// ══ 5. Acceder a los atributos de cada persona ══</span>
+        <span class="tp">System</span>.out.<span class="mt">println</span>(<span class="st">"\n=== Info de cada persona ==="</span>);
+        <span class="kw">for</span> (<span class="tp">Persona</span> <span class="pm">p</span> : <span class="pm">redSocial</span>.<span class="mt">obtenerVecinos</span>(<span class="pm">ana</span>)) {
+            <span class="tp">System</span>.out.<span class="mt">println</span>(<span class="st">"  Amiga de Ana: "</span>
+                + <span class="pm">p</span>.<span class="mt">getNombre</span>()
+                + <span class="st">", edad: "</span> + <span class="pm">p</span>.<span class="mt">getEdad</span>()
+                + <span class="st">", email: "</span> + <span class="pm">p</span>.<span class="mt">getEmail</span>());
+        }
+
+        <span class="cm">// ══ 6. Consultas ══</span>
+        <span class="tp">System</span>.out.<span class="mt">println</span>(<span class="st">"\nGrado de Maria: "</span>
+            + <span class="pm">redSocial</span>.<span class="mt">grado</span>(<span class="pm">maria</span>));
+        <span class="tp">System</span>.out.<span class="mt">println</span>(<span class="st">"BFS desde Ana: "</span>
+            + <span class="pm">redSocial</span>.<span class="mt">bfs</span>(<span class="pm">ana</span>));
+
+        <span class="cm">// ══ 7. Buscar personas por atributo ══</span>
+        <span class="tp">Persona</span> <span class="pm">buscada</span> = <span class="mt">buscarPorNombre</span>(<span class="pm">redSocial</span>, <span class="st">"Maria"</span>);
+        <span class="kw">if</span> (<span class="pm">buscada</span> != <span class="kw">null</span>) {
+            <span class="tp">System</span>.out.<span class="mt">println</span>(<span class="st">"\nEncontrada: "</span> + <span class="pm">buscada</span>);
+            <span class="tp">System</span>.out.<span class="mt">println</span>(<span class="st">"Su email: "</span> + <span class="pm">buscada</span>.<span class="mt">getEmail</span>());
+        }
+    }
+
+    <span class="cm">// ── Buscar una persona por su nombre ──</span>
+    <span class="kw">private static</span> <span class="tp">Persona</span> <span class="mt">buscarPorNombre</span>(
+            <span class="tp">Grafo</span>&lt;<span class="tp">Persona</span>&gt; <span class="pm">g</span>, <span class="tp">String</span> <span class="pm">nombre</span>) {
+        <span class="kw">for</span> (<span class="tp">Persona</span> <span class="pm">p</span> : <span class="pm">g</span>.<span class="mt">obtenerVecinos</span>(
+                <span class="kw">new</span> <span class="tp">Persona</span>(<span class="pm">nombre</span>, <span class="nm">0</span>, <span class="st">""</span>))) {
+            <span class="kw">if</span> (<span class="pm">p</span>.<span class="mt">getNombre</span>().<span class="mt">equals</span>(<span class="pm">nombre</span>)) {
+                <span class="kw">return</span> <span class="pm">p</span>;
+            }
+        }
+        <span class="kw">return null</span>;
+    }
+}</code></pre>
+            </div>
+        </div>
+
+        <div class="out">
+            <div class="lbl">📤 Salida</div>
+=== No Dirigido | 5 nodos ===<br>
+&nbsp;&nbsp;Ana(28, ana@mail.com) -> [Carlos(35, carlos@mail.com), Luis(22, luis@mail.com)]<br>
+&nbsp;&nbsp;Carlos(35, carlos@mail.com) -> [Ana(28, ana@mail.com), Maria(30, maria@mail.com)]<br>
+&nbsp;&nbsp;Luis(22, luis@mail.com) -> [Ana(28, ana@mail.com), Maria(30, maria@mail.com)]<br>
+&nbsp;&nbsp;Maria(30, maria@mail.com) -> [Carlos(35, carlos@mail.com), Luis(22, luis@mail.com), Pedro(45, pedro@mail.com)]<br>
+&nbsp;&nbsp;Pedro(45, pedro@mail.com) -> [Maria(30, maria@mail.com)]<br><br>
+=== Info de cada persona ===<br>
+&nbsp;&nbsp;Amiga de Ana: Carlos, edad: 35, email: carlos@mail.com<br>
+&nbsp;&nbsp;Amiga de Ana: Luis, edad: 22, email: luis@mail.com<br><br>
+Grado de Maria: 3<br>
+BFS desde Ana: [Ana(28, ana@mail.com), Carlos(35, carlos@mail.com), Luis(22, luis@mail.com), Maria(30, maria@mail.com), Pedro(45, pedro@mail.com)]<br><br>
+Encontrada: Maria(30, maria@mail.com)<br>
+Su email: maria@mail.com
+        </div>
+    </div>
+</section>
+
+<div class="div"></div>
+
+<!-- ====== OPCIONES ====== -->
+<section class="sec" id="opciones">
+    <div class="shead"><div class="sico" style="background:rgba(245,158,11,.15);color:var(--org)">🎯</div><h2>¿Qué cambia exactamente?</h2></div>
+    <div class="card">
+        <p class="exp">Solo <strong>2 cosas</strong>: creas tu clase con atributos, y la usas como tipo del grafo.</p>
+
+        <div class="diagram">
+            <svg width="550" height="320" viewBox="0 0 550 320">
+                <!-- ANTES -->
+                <text x="100" y="25" text-anchor="middle" fill="#94a3b8" font-size="14" font-weight="700">ANTES</text>
+                <rect x="20" y="40" width="220" height="60" rx="8" fill="rgba(239,68,68,.1)" stroke="#ef4444" stroke-width="2"/>
+                <text x="130" y="65" text-anchor="middle" fill="#fca5a5" font-size="12">Grafo&lt;String&gt; g = ...</text>
+                <text x="130" y="85" text-anchor="middle" fill="#94a3b8" font-size="10">Cada nodo guarda un String</text>
+
+                <!-- FLECHA -->
+                <text x="130" y="130" text-anchor="middle" fill="#a78bfa" font-size="20">⬇️</text>
+                <text x="130" y="155" text-anchor="middle" fill="#a78bfa" font-size="11">Solo cambia el tipo</text>
+
+                <!-- DESPUES -->
+                <text x="420" y="25" text-anchor="middle" fill="#6ee7b7" font-size="14" font-weight="700">DESPUÉS</text>
+                <rect x="310" y="40" width="220" height="60" rx="8" fill="rgba(16,185,129,.1)" stroke="#10b981" stroke-width="2"/>
+                <text x="420" y="65" text-anchor="middle" fill="#6ee7b7" font-size="12">Grafo&lt;Persona&gt; g = ...</text>
+                <text x="420" y="85" text-anchor="middle" fill="#94a3b8" font-size="10">Cada nodo guarda una Persona</text>
+
+                <!-- TABLA COMPARATIVA -->
+                <rect x="10" y="175" width="530" height="140" rx="10" fill="rgba(124,58,237,.05)" stroke="#2d2d44" stroke-width="1"/>
+                <text x="275" y="200" text-anchor="middle" fill="#a78bfa" font-size="13" font-weight="700">Tabla Comparativa</text>
+
+                <text x="30" y="230" fill="#94a3b8" font-size="11">ANTES: Grafo&lt;String&gt; g = new Grafo&lt;&gt;(false);</text>
+                <text x="30" y="252" fill="#94a3b8" font-size="11">       g.agregarArista("Ana", "Carlos");</text>
+                <text x="30" y="274" fill="#94a3b8" font-size="11">       // Nodo dato = "Ana" (solo un texto)</text>
+
+                <text x="280" y="230" fill="#6ee7b7" font-size="11">DESPUÉS: Grafo&lt;Persona&gt; g = new Grafo&lt;&gt;(false);</text>
+                <text x="280" y="252" fill="#6ee7b7" font-size="11">        g.agregarArista(ana, carlos);</text>
+                <text x="280" y="274" fill="#6ee7b7" font-size="11">        // Nodo dato = Persona("Ana", 28, "ana@mail")</text>
+
+                <text x="30" y="298" fill="#fca5a5" font-size="10">Acceso: nodo.getDato() → "Ana"</text>
+                <text x="280" y="298" fill="#6ee7b7" font-size="10">Acceso: nodo.getDato().getNombre() → "Ana"</text>
+            </svg>
+        </div>
+
+        <h4 style="color:var(--accL);margin:1rem 0 .5rem">Resumen: ¿Qué archivos toco?</h4>
+        <table class="tbl">
+            <tr><th>Archivo</th><th>¿Cambia?</th><th>Detalle</th></tr>
+            <tr><td><span class="tag tg">Grafo.java</span></td><td>❌ No</td><td>Sigue siendo genérico Grafo&lt;V&gt;</td></tr>
+            <tr><td><span class="tag tb">Nodo.java</span></td><td>❌ No</td><td>Sigue siendo genérico Nodo&lt;V&gt;</td></tr>
+            <tr><td><span class="tag tpk">Arista.java</span></td><td>❌ No</td><td>Sigue siendo genérico Arista&lt;V&gt;</td></tr>
+            <tr><td><span class="tag tv">Persona.java</span></td><td>✅ Nuevo</td><td>Tu clase con nombre, edad, etc.</td></tr>
+            <tr><td><span class="tag to">Main.java</span></td><td>✅ Sí</td><td>Cambias Grafo&lt;String&gt; por Grafo&lt;Persona&gt;</td></tr>
+        </table>
+
+        <div class="hbox">
+            <h4>💡 Otros ejemplos de clases que puedes crear</h4>
+            <ul class="clist">
+                <li><strong>Ciudad:</strong> nombre, población, país, coordenadas</li>
+                <li><strong>Producto:</strong> nombre, precio, categoría, stock</li>
+                <li><strong>Estudiante:</strong> nombre, matrícula, carrera, promedio</li>
+                <li><strong>Servidor:</strong> ip, nombre, capacidad, ubicación</li>
+                <li><strong>Empleado:</strong> nombre, id, departamento, salario</li>
+            </ul>
+        </div>
+
+        <div class="hbox" style="margin-top:1rem">
+            <h4>⚡ Ejemplo rápido con Ciudad</h4>
+            <pre style="font-size:.75rem;padding:.6rem;background:rgba(0,0,0,.2);border-radius:6px;margin-top:.5rem"><code><span class="kw">public class</span> <span class="tp">Ciudad</span> {
+    <span class="kw">private</span> <span class="tp">String</span> <span class="pm">nombre</span>;
+    <span class="kw">private</span> <span class="tp">String</span> <span class="pm">pais</span>;
+    <span class="kw">private long</span> <span class="pm">poblacion</span>;
+
+    <span class="kw">public</span> <span class="mt">Ciudad</span>(<span class="tp">String</span> <span class="pm">nombre</span>, <span class="tp">String</span> <span class="pm">pais</span>, <span class="tp">long</span> <span class="pm">poblacion</span>) {
+        <span class="kw">this</span>.<span class="pm">nombre</span> = <span class="pm">nombre</span>;
+        <span class="kw">this</span>.<span class="pm">pais</span> = <span class="pm">pais</span>;
+        <span class="kw">this</span>.<span class="pm">poblacion</span> = <span class="pm">poblacion</span>;
+    }
+    <span class="kw">public</span> <span class="tp">String</span> <span class="mt">getNombre</span>() { <span class="kw">return</span> <span class="kw">this</span>.<span class="pm">nombre</span>; }
+    <span class="kw">public</span> <span class="tp">String</span> <span class="mt">getPais</span>() { <span class="kw">return</span> <span class="kw">this</span>.<span class="pm">pais</span>; }
+    <span class="kw">public long</span> <span class="mt">getPoblacion</span>() { <span class="kw">return</span> <span class="kw">this</span>.<span class="pm">poblacion</span>; }
+
+    <span class="an">@Override</span> <span class="kw">public boolean</span> <span class="mt">equals</span>(<span class="tp">Object</span> <span class="pm">obj</span>) {
+        <span class="kw">if</span> (<span class="kw">this</span> == <span class="pm">obj</span>) <span class="kw">return true</span>;
+        <span class="kw">if</span> (<span class="pm">obj</span> == <span class="kw">null</span> || <span class="mt">getClass</span>() != <span class="pm">obj</span>.<span class="mt">getClass</span>()) <span class="kw">return false</span>;
+        <span class="tp">Ciudad</span> <span class="pm">otra</span> = (<span class="tp">Ciudad</span>) <span class="pm">obj</span>;
+        <span class="kw">return</span> Objects.<span class="mt">equals</span>(<span class="kw">this</span>.<span class="pm">nombre</span>, <span class="pm">otra</span>.<span class="pm">nombre</span>);
+    }
+    <span class="an">@Override</span> <span class="kw">public int</span> <span class="mt">hashCode</span>() {
+        <span class="kw">return</span> Objects.<span class="mt">hashCode</span>(<span class="kw">this</span>.<span class="pm">nombre</span>);
+    }
+    <span class="an">@Override</span> <span class="kw">public</span> <span class="tp">String</span> <span class="mt">toString</span>() {
+        <span class="kw">return</span> <span class="kw">this</span>.<span class="pm">nombre</span> + <span class="st">"("</span> + <span class="kw">this</span>.<span class="pm">pais</span> + <span class="st">")"</span>;
+    }
+}
+
+<span class="cm">// Uso en el main:</span>
+<span class="tp">Grafo</span>&lt;<span class="tp">Ciudad</span>&gt; <span class="pm">red</span> = <span class="kw">new</span> <span class="tp">Grafo</span>&lt;&gt;(<span class="kw">false</span>);
+<span class="tp">Ciudad</span> <span class="pm">mexico</span> = <span class="kw">new</span> <span class="tp">Ciudad</span>(<span class="st">"CDMX"</span>, <span class="st">"México"</span>, <span class="nm">9209944</span>);
+<span class="tp">Ciudad</span> <span class="pm">bogota</span> = <span class="kw">new</span> <span class="tp">Ciudad</span>(<span class="st">"Bogotá"</span>, <span class="st">"Colombia"</span>, <span class="nm">7181469</span>);
+<span class="pm">red</span>.<span class="mt">agregarArista</span>(<span class="pm">mexico</span>, <span class="pm">bogota</span>, <span class="nm">2700</span>); <span class="cm">// peso = distancia km</span></code></pre>
+        </div>
+    </div>
+</section>
+
+</main>
+
+<footer style="text-align:center;padding:2rem 1rem;color:var(--mut);font-size:.85rem;border-top:1px solid var(--bdr)">
+    Grafos con atributos personalizados en Java
+</footer>
+
+<script>
+window.addEventListener('scroll',function(){document.getElementById('nb').classList.toggle('vis',pageYOffset>300)});
+document.querySelectorAll('.tab').forEach(function(btn){
+    btn.addEventListener('click',function(){
+        var g=btn.dataset.g;
+        document.querySelectorAll('.tab[data-g="'+g+'"]').forEach(function(b){b.classList.remove('on')});
+        btn.classList.add('on');
+        document.querySelectorAll('.tcon').forEach(function(fc){fc.classList.remove('on')});
+        document.getElementById(btn.dataset.t).classList.add('on');
+    });
+});
+function cc(btn){var code=btn.closest('.cblk').querySelector('code');navigator.clipboard.writeText(code.innerText).then(function(){btn.textContent='Copiado!';setTimeout(function(){btn.textContent='Copiar'},1500)})}
+document.querySelectorAll('.nlnks a').forEach(function(l){l.addEventListener('click',function(e){e.preventDefault();var t=document.querySelector(l.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'})})});
+var obs=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting){e.target.style.opacity='1';e.target.style.transform='translateY(0)'}})},{threshold:.1,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.card,.cc,.gviz,.cblk,.out,.diagram').forEach(function(el){el.style.opacity='0';el.style.transform='translateY(15px)';el.style.transition='opacity .5s ease,transform .5s ease';obs.observe(el)});
+</script>
+</body>
+</html>
